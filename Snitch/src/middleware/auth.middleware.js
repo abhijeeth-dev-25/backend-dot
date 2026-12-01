@@ -27,3 +27,15 @@ export const authenticateUser = async(req,res,next) => {
     }
     
 }
+
+export const authenticateRole = async (req,res,next) => {
+
+    if(req.user.role !== "seller"){
+        return res.status(401).json({
+            message: "Unauthorized: Invalid role"
+        })
+    }
+
+    next();
+
+}
