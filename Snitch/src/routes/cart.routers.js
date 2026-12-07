@@ -14,6 +14,10 @@ const router = Router();
  */
 router.post('/', authenticateUser, addToCartValidator, addToCart);
 
-
-
+/**
+ * @method GET
+ * @route /api/cart
+ * @access Private
+ * @description user can get their cart
+ */
 router.get('/', authenticateUser, getCart)
