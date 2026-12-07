@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { authenticateUser } from '../middleware/authMiddleware.js'
 import { addToCartValidator } from '../validators/cart.validator.js';
-import { addToCart } from '../controllers/cart.controller.js';
+import { addToCart, getCart } from '../controllers/cart.controller.js';
 
 const router = Router();
 
@@ -16,4 +16,4 @@ router.post('/', authenticateUser, addToCartValidator, addToCart);
 
 
 
-router.get('/', authenticateUser, )
+router.get('/', authenticateUser, getCart)
