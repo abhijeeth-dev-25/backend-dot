@@ -36,14 +36,14 @@ export async function saveApiKey(apiKey) {
 
     await fs.writeFile(settingsFilePath, JSON.stringify({
         ...settingsContent,
-        apiKey
+        apiKey: apiKey.trim()
     }));
 }
 
 
 export async function getApiKey() {
     const settings = await getSettingsFile();
-    const apiKey = settings.apiKey || null;
+    const apiKey = settings.apiKey?.trim() || null;
 
     if(!apiKey) {
         return {
@@ -52,7 +52,7 @@ export async function getApiKey() {
     }
 
     try {
-        const response = await axios.get("https://api.groq.com/openai/v1", {
+        await axios.get("https://api.groq.com/openai/v1/models", {
             headers: {
                 "Authorization" : `Bearer ${apiKey}`
             }
@@ -63,11 +63,16 @@ export async function getApiKey() {
         }
 
     } catch (error) {
+        const status = error.response?.status;
+        if (status === 401 || status === 403) {
+            return {
+                error: "Invalid API key"
+            };
+        }
 
         return {
-            error: "Invalid API key"
-        }
-        
+            error: error.message || "Failed to validate API key"
+        };
     }
 
 
