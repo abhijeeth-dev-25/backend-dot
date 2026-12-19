@@ -1,6 +1,7 @@
 import { tool } from "langchain";
 import * as z from "zod";
 import fs from "fs/promises";
+import path from "path";
 
 /**
  * Create/Update multiple files at once (create one if not existed)
@@ -8,6 +9,7 @@ import fs from "fs/promises";
 export const upsertFiles = tool(
     async function ({ files }) {
         await Promise.all(files.map(async file => {
+            await fs.mkdir(path.dirname(file.path), { recursive: true });
             return await fs.writeFile(file.path, file.content);
         }))
         return "file created successfully";
@@ -31,11 +33,11 @@ export const listFiles = tool(
     async function ({ folder }) {
         const result = [];
         async function traverse(currentFolder){
-            const entries = await fs.readdir(currentFolder, { withFileType: true});
+            const entries = await fs.readdir(currentFolder, { withFileTypes: true });
             for(const entry of entries){
                 const fullPath = `${currentFolder}/${entry.name}`;
                 if(entry.isDirectory()){
-                    if(entry.name === " node_modules") continue
+                    if(entry.name === "node_modules") continue
                     await traverse(fullPath)
                 }else{
                     result.push(fullPath);
@@ -68,8 +70,29 @@ export const readFiles = tool(
     {
         name: "readFiles",
         description: "Read multiple files at once from the disk",
-        schema: z.object(z.object({
-            path: z.string().describe("absolute path of the files to read")
-        }))
+        schema: z.object({
+            files: z.array(z.object({
+                path: z.string().describe("absolute path of the file to read")
+            }))
+        })
+    }
+)
+
+/**
+ * Delete multiple files or folders at once
+ */
+export const deletePaths = tool(
+    async function ({ paths }) {
+        await Promise.all(paths.map(async (targetPath) => {
+            await fs.rm(targetPath, { recursive: true, force: true });
+        }));
+        return "deleted successfully";
+    },
+    {
+        name: "deletePaths",
+        description: "Delete multiple files or folders (recursively) at once from the disk",
+        schema: z.object({
+            paths: z.array(z.string().describe("absolute path of the file or folder to delete"))
+        })
     }
 )
